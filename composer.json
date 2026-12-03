@@ -1,0 +1,37 @@
+{
+  "name": "archim/messaging",
+  "description": "Messaging between ArchIM modules: public events, transactional outbox, reply address",
+  "type": "library",
+  "homepage": "https://github.com/ByDomain/ArchIM",
+  "support": {
+    "issues": "https://github.com/ByDomain/ArchIM/issues",
+    "source": "https://github.com/ByDomain/ArchIM",
+    "docs": "https://github.com/ByDomain/ArchIM/tree/master/docs"
+  },
+  "require": {
+    "php": "^8.5",
+    "beberlei/assert": "^3.3.2",
+    "ecotone/dbal": "^1.328.3",
+    "ecotone/ecotone": "^1.328.3"
+  },
+  "require-dev": {
+    "archim/common": "^0.1",
+    "doctrine/dbal": "^4.0",
+    "ecotone/amqp": "^1.328.3",
+    "ecotone/pdo-event-sourcing": "^1.328.3",
+    "enqueue/amqp-ext": "^0.10.20",
+    "phpunit/phpunit": "^13.0",
+    "queue-interop/amqp-interop": "^0.8.2",
+    "ramsey/uuid": "^4.9"
+  },
+  "autoload": {
+    "psr-4": {
+      "ArchIM\\Messaging\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "ArchIM\\Messaging\\": "tests/"
+    }
+  }
+}
