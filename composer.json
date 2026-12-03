@@ -2,6 +2,7 @@
   "name": "archim/messaging",
   "description": "Messaging between ArchIM modules: public events, transactional outbox, reply address",
   "type": "library",
+  "license": "Apache-2.0",
   "homepage": "https://github.com/ByDomain/ArchIM",
   "support": {
     "issues": "https://github.com/ByDomain/ArchIM/issues",

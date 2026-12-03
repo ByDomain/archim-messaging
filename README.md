@@ -21,6 +21,10 @@ Distributed Bus over AMQP. Every module uses it; it knows none of them.
 - Decisions: [public events over AMQP with an outbox][adr-0003], [ordering across deployments][adr-0006], [initial state
   of a new consumer][adr-0010].
 
+## License
+
+Apache License 2.0: see the `LICENSE` file.
+
 [public-events]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/public-events.md
 [outbox]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/outbox.md
 [using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/using-a-module.md
