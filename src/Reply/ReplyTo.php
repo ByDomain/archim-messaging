@@ -30,8 +30,8 @@ final readonly class ReplyTo
         public array $context = [],
         public ?string $service = null,
     ) {
-        Assertion::notBlank(trim($routingKey), 'Reply routing key must not be empty');
-        Assertion::nullOrNotBlank($service === null ? null : trim($service), 'Reply service must not be empty; omit it for a recipient in the same deployment');
+        Assertion::notBlank($routingKey, 'Reply routing key must not be empty');
+        Assertion::nullOrNotBlank($service, 'Reply service must not be empty; omit it for a recipient in the same deployment');
         self::assertScalarMap($target, 'target');
         self::assertScalarMap($context, 'context');
     }
@@ -80,7 +80,7 @@ final readonly class ReplyTo
     {
         foreach ($map as $key => $value) {
             Assertion::string($key, \sprintf('Reply %s keys must be names, got `%s`', $name, $key));
-            Assertion::notBlank(trim($key), \sprintf('Reply %s keys must not be empty', $name));
+            Assertion::notBlank($key, \sprintf('Reply %s keys must not be empty', $name));
             Assertion::string($value, \sprintf('Reply %s value `%s` must be a string', $name, $key));
         }
     }

@@ -100,4 +100,32 @@ final class ReplySenderTest extends TestCase
 
         return $ecotone;
     }
+
+    #[Test]
+    public function a_reply_to_another_deployment_goes_as_json_with_unicode_slashes_fractions_and_every_target_identifier(): void
+    {
+        $bus = new RecordingDistributedBus();
+
+        new ReplySender($this->bootstrap()->getGateway(CommandBus::class), $bus)->reply(
+            new ReplyTo('crm.reply', ['caseId' => 'c-1', 'stepId' => 's-2'], service: 'crm'),
+            new class implements \JsonSerializable {
+                public function jsonSerialize(): array
+                {
+                    return ['note' => 'Łódź/Bałuty', 'share' => 1.0];
+                }
+            },
+        );
+
+        self::assertSame('{"note":"Łódź/Bałuty","share":1.0}', $bus->sentCommands[0]['payload']);
+        self::assertSame(['reply.target.caseId' => 'c-1', 'reply.target.stepId' => 's-2'], $bus->sentCommands[0]['metadata']);
+    }
+
+    #[Test]
+    public function a_reply_to_another_deployment_must_be_json_serializable(): void
+    {
+        $this->expectExceptionMessage('A reply to another deployment must be JSON serializable');
+
+        new ReplySender($this->bootstrap()->getGateway(CommandBus::class), new RecordingDistributedBus())
+            ->reply(new ReplyTo('crm.reply', service: 'crm'), new \stdClass());
+    }
 }

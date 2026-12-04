@@ -15,7 +15,7 @@ final class PublicEventId
     {
         return Uuid::uuid5(
             self::NAMESPACE,
-            implode('|', [$event::publicName(), $event->factId(), (string) $event->factVersion()]),
+            implode('|', [$event::publicName(), $event->factId(), $event->factVersion()]),
         );
     }
 }

@@ -96,4 +96,27 @@ final class PublicEventOutboxTest extends TestCase
 
         return [$ecotone, $bus];
     }
+
+    #[Test]
+    public function a_public_event_named_against_the_convention_is_rejected(): void
+    {
+        $this->expectExceptionMessage('Public event name "fixture.parcel_registered" must be public.<module>.<fact_in_past>');
+
+        PublicEventOutbox::headersOf(new readonly class implements PublicEvent {
+            public static function publicName(): string
+            {
+                return 'fixture.parcel_registered';
+            }
+
+            public function factId(): string
+            {
+                return 'p-1';
+            }
+
+            public function factVersion(): int
+            {
+                return 1;
+            }
+        }, 1795600000);
+    }
 }
