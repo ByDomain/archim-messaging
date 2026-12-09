@@ -20,6 +20,7 @@
     "archim/common": "^0.1",
     "doctrine/dbal": "^4.0",
     "ecotone/amqp": "^1.328.3",
+    "ecotone/enqueue": "^1.328.3",
     "ecotone/pdo-event-sourcing": "^1.328.3",
     "enqueue/amqp-ext": "^0.10.20",
     "phpunit/phpunit": "^13.0",

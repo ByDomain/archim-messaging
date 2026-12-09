@@ -7,6 +7,7 @@ namespace ArchIM\Messaging\Reply;
 use ArchIM\Infrastructure\Converter\JsonArrayConverter;
 use ArchIM\Messaging\Fixture\DistributedReplyRecipient;
 use ArchIM\Messaging\Fixture\Reply;
+use ArchIM\Messaging\Fixture\ShortReceiveTimeout;
 use Ecotone\Amqp\Distribution\AmqpDistributedBusConfiguration;
 use Ecotone\Lite\EcotoneLite;
 use Ecotone\Lite\Test\FlowTestSupport;
@@ -82,7 +83,7 @@ final class ReplyOverDistributedBusIntegrationTest extends TestCase
             configuration: ServiceConfiguration::createWithDefaults()
                 ->withServiceName('reply_sender')
                 ->withSkippedModulePackageNames(ModulePackageList::allPackagesExcept([ModulePackageList::AMQP_PACKAGE, ModulePackageList::ASYNCHRONOUS_PACKAGE]))
-                ->withExtensionObjects([AmqpDistributedBusConfiguration::createPublisher()]),
+                ->withExtensionObjects(ShortReceiveTimeout::of([AmqpDistributedBusConfiguration::createPublisher()])),
         );
     }
 
@@ -97,7 +98,7 @@ final class ReplyOverDistributedBusIntegrationTest extends TestCase
             configuration: ServiceConfiguration::createWithDefaults()
                 ->withServiceName(self::RECIPIENT_SERVICE)
                 ->withSkippedModulePackageNames(ModulePackageList::allPackagesExcept([ModulePackageList::AMQP_PACKAGE, ModulePackageList::ASYNCHRONOUS_PACKAGE]))
-                ->withExtensionObjects([AmqpDistributedBusConfiguration::createConsumer()]),
+                ->withExtensionObjects(ShortReceiveTimeout::of([AmqpDistributedBusConfiguration::createConsumer()])),
             addInMemoryStateStoredRepository: true,
         );
     }

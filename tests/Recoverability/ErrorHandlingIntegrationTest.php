@@ -6,6 +6,7 @@ namespace ArchIM\Messaging\Recoverability;
 
 use ArchIM\Infrastructure\Converter\JsonArrayConverter;
 use ArchIM\Messaging\Fixture\FlakyReceiver;
+use ArchIM\Messaging\Fixture\ShortReceiveTimeout;
 use ArchIM\Messaging\MessageHeaders;
 use ArchIM\Messaging\Outbox\OutboxConfig;
 use ArchIM\Messaging\Outbox\PublicEventOutbox;
@@ -136,11 +137,11 @@ final class ErrorHandlingIntegrationTest extends TestCase
                 DbalConnectionFactory::class => DbalConnection::fromDsn(self::$databaseDsn),
             ],
             configuration: $this->configuration('error_handling_module', [ModulePackageList::DBAL_PACKAGE, ModulePackageList::ASYNCHRONOUS_PACKAGE])
-                ->withExtensionObjects([
+                ->withExtensionObjects(ShortReceiveTimeout::of([
                     DbalConfiguration::createWithDefaults(),
                     DbalBackedMessageChannelBuilder::create(FlakyReceiver::CHANNEL),
                     ...$this->errorHandling(),
-                ]),
+                ])),
             addInMemoryStateStoredRepository: false,
             addInMemoryEventSourcedRepository: false,
         );
@@ -157,12 +158,12 @@ final class ErrorHandlingIntegrationTest extends TestCase
                 AmqpConnectionFactory::class => new AmqpConnectionFactory(['dsn' => $amqpDsn]),
             ],
             configuration: $this->configuration('error_handling_publisher', [ModulePackageList::DBAL_PACKAGE, ModulePackageList::AMQP_PACKAGE, ModulePackageList::ASYNCHRONOUS_PACKAGE])
-                ->withExtensionObjects([
+                ->withExtensionObjects(ShortReceiveTimeout::of([
                     DbalConfiguration::createWithDefaults(),
                     ...OutboxConfig::extensionObjects(RetryTemplateBuilder::fixedBackOff(1)),
                     AmqpDistributedBusConfiguration::createPublisher(),
                     ...$this->errorHandling(),
-                ]),
+                ])),
             addInMemoryStateStoredRepository: false,
             addInMemoryEventSourcedRepository: false,
         );

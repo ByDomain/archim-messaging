@@ -12,6 +12,7 @@ use ArchIM\Messaging\Fixture\ParcelPublicEventTranslator;
 use ArchIM\Messaging\Fixture\ParcelRegisteredConverter;
 use ArchIM\Messaging\Fixture\PublicParcelRegistered;
 use ArchIM\Messaging\Fixture\RegisterParcel;
+use ArchIM\Messaging\Fixture\ShortReceiveTimeout;
 use ArchIM\Messaging\MessageHeaders;
 use ArchIM\Messaging\PublicEventId;
 use Doctrine\DBAL\Connection;
@@ -190,12 +191,12 @@ final class PublicEventOutboxIntegrationTest extends TestCase
                     ModulePackageList::AMQP_PACKAGE,
                     ModulePackageList::ASYNCHRONOUS_PACKAGE,
                 ]))
-                ->withExtensionObjects([
+                ->withExtensionObjects(ShortReceiveTimeout::of([
                     DbalConfiguration::createWithDefaults()->withTransactionOnCommandBus(true),
                     EventSourcingConfiguration::createWithDefaults(),
                     ...OutboxConfig::extensionObjects(),
                     AmqpDistributedBusConfiguration::createPublisher(),
-                ]),
+                ])),
             addInMemoryStateStoredRepository: false,
             addInMemoryEventSourcedRepository: false,
         );
@@ -218,10 +219,10 @@ final class PublicEventOutboxIntegrationTest extends TestCase
                     ModulePackageList::AMQP_PACKAGE,
                     ModulePackageList::ASYNCHRONOUS_PACKAGE,
                 ]))
-                ->withExtensionObjects([
+                ->withExtensionObjects(ShortReceiveTimeout::of([
                     DbalConfiguration::createWithDefaults(),
                     AmqpDistributedBusConfiguration::createConsumer(),
-                ]),
+                ])),
             addInMemoryStateStoredRepository: false,
             addInMemoryEventSourcedRepository: false,
         );
