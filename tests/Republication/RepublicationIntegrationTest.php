@@ -148,7 +148,7 @@ final class RepublicationIntegrationTest extends TestCase
     #[Test]
     public function only_the_public_events_the_owner_re_publishes_can_be_requested(): void
     {
-        $this->expectExceptionMessage('Not re-published by this owner: public.fixture.parcel_shipped');
+        $this->expectExceptionMessage('Not re-published by this deployment: public.fixture.parcel_shipped');
 
         $this->publisher()->getGateway(RepublicationGateway::class)->republish(
             new RepublishPublicEvents($this->newConsumer, [PublicParcelRegistered::PUBLIC_NAME, 'public.fixture.parcel_shipped']),
@@ -202,7 +202,7 @@ final class RepublicationIntegrationTest extends TestCase
                 new ParcelPublicEventTranslator(),
                 new PublicEventOutbox(),
                 new PublicEventRepublication(),
-                RepublishableHistory::class => new RepublishableHistory([Parcel::class], new ParcelPublicEventTranslator(), [PublicParcelRegistered::PUBLIC_NAME]),
+                RepublishableHistories::class => new RepublishableHistories(new RepublishableHistory([Parcel::class], new ParcelPublicEventTranslator(), [PublicParcelRegistered::PUBLIC_NAME])),
                 DbalConnectionFactory::class => DbalConnection::fromDsn(self::$databaseDsn),
                 AmqpConnectionFactory::class => new AmqpConnectionFactory(['dsn' => self::$amqpDsn]),
             ],

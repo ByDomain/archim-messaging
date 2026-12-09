@@ -25,7 +25,9 @@ use Ecotone\Modelling\DistributedBus;
  * 1. `republish` (through `RepublicationGateway`, in one transaction) first probes the consumer: a message sent
  *    synchronously to its deployment that RabbitMQ returns as unroutable when no deployment of that name has declared
  *    its queue (not started yet, or a wrong name). Then nothing is stored: the outbox would otherwise retry every
- *    event of the history for ever. It then reads the owner's streams in their order, page by page, translates every stored event with the owner's live translator (`HistoryTranslation`) and stores each
+ *    event of the history for ever. It then reads, for each owner in the kernel whose public events are requested
+ *    (`RepublishableHistories`, usually one), the owner's streams in their order, page by page, translates every
+ *    stored event with the owner's live translator (`HistoryTranslation`) and stores each
  *    requested public event in the outbox channel `OutboxConfig::REPUBLICATION`, one message per event, with the
  *    headers of the original publication (`public.eventId` included) and the consumer's service name.
  * 2. `send` consumes that channel (`ecotone:run archim.republication`) and sends each event as a command over the
@@ -59,7 +61,7 @@ final class PublicEventRepublication
         #[Payload]
         RepublishPublicEvents $request,
         #[Reference]
-        RepublishableHistory $history,
+        RepublishableHistories $histories,
         #[Reference]
         EventStore $eventStore,
         #[Reference]
@@ -67,10 +69,21 @@ final class PublicEventRepublication
         #[Reference]
         DistributedBus $distributedBus,
     ): void {
-        $unknown = array_values(array_diff($request->publicNames, $history->publicNames));
-        Assertion::true($unknown === [], \sprintf('Not re-published by this owner: %s', implode(', ', $unknown)));
+        $unknown = array_values(array_diff($request->publicNames, $histories->publicNames()));
+        Assertion::true($unknown === [], \sprintf('Not re-published by this deployment: %s', implode(', ', $unknown)));
         self::probe($distributedBus, $request->consumer);
         $requested = array_flip($request->publicNames);
+
+        foreach ($histories->histories as $history) {
+            if (array_intersect($history->publicNames, $request->publicNames) !== []) {
+                $this->republishHistory($history, $requested, $request->consumer, $eventStore, $commandBus);
+            }
+        }
+    }
+
+    /** @param array<string, int> $requested */
+    private function republishHistory(RepublishableHistory $history, array $requested, string $consumer, EventStore $eventStore, CommandBus $commandBus): void
+    {
         $translation = new HistoryTranslation($history->translator);
 
         foreach ($history->streams as $stream) {
@@ -89,7 +102,7 @@ final class PublicEventRepublication
                             self::SEND,
                             PublicEventPayload::toJson($translated->event),
                             MediaType::APPLICATION_JSON,
-                            [...PublicEventOutbox::headersOf($translated->event, $translated->occurredAt), self::CONSUMER => $request->consumer],
+                            [...PublicEventOutbox::headersOf($translated->event, $translated->occurredAt), self::CONSUMER => $consumer],
                         );
                     }
                     $position = $stored->getMetadata()[self::POSITION] ?? null;

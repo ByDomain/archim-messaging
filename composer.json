@@ -13,7 +13,8 @@
     "php": "^8.5",
     "beberlei/assert": "^3.3.2",
     "ecotone/dbal": "^1.328.3",
-    "ecotone/ecotone": "^1.328.3"
+    "ecotone/ecotone": "^1.328.3",
+    "queue-interop/queue-interop": "^0.8.1"
   },
   "require-dev": {
     "archim/common": "^0.1",
