@@ -6,6 +6,7 @@ namespace ArchIM\Messaging\Republication;
 
 use ArchIM\Infrastructure\Converter\JsonArrayConverter;
 use ArchIM\Messaging\Fixture\CatalogConsumer;
+use ArchIM\Messaging\Fixture\DistributedBusConsumer;
 use ArchIM\Messaging\Fixture\Parcel;
 use ArchIM\Messaging\Fixture\ParcelFollower;
 use ArchIM\Messaging\Fixture\ParcelPublicEventTranslator;
@@ -262,7 +263,7 @@ final class RepublicationIntegrationTest extends TestCase
 
     private function drain(FlowTestSupport $consumer, string $serviceName): void
     {
-        $consumer->run($serviceName, ExecutionPollingMetadata::createWithFinishWhenNoMessages()->withExecutionTimeLimitInMilliseconds(2000));
+        DistributedBusConsumer::drain($consumer, $serviceName, self::$amqpDsn);
     }
 
     private function connection(): Connection

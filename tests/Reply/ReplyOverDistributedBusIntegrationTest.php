@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ArchIM\Messaging\Reply;
 
 use ArchIM\Infrastructure\Converter\JsonArrayConverter;
+use ArchIM\Messaging\Fixture\DistributedBusConsumer;
 use ArchIM\Messaging\Fixture\DistributedReplyRecipient;
 use ArchIM\Messaging\Fixture\Reply;
 use ArchIM\Messaging\Fixture\ShortReceiveTimeout;
@@ -13,7 +14,6 @@ use Ecotone\Lite\EcotoneLite;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Config\ModulePackageList;
 use Ecotone\Messaging\Config\ServiceConfiguration;
-use Ecotone\Messaging\Endpoint\ExecutionPollingMetadata;
 use Ecotone\Modelling\CommandBus;
 use Ecotone\Modelling\DistributedBus;
 use Enqueue\AmqpExt\AmqpConnectionFactory;
@@ -105,9 +105,6 @@ final class ReplyOverDistributedBusIntegrationTest extends TestCase
 
     private function drain(FlowTestSupport $deployment): void
     {
-        $deployment->run(
-            self::RECIPIENT_SERVICE,
-            ExecutionPollingMetadata::createWithFinishWhenNoMessages()->withExecutionTimeLimitInMilliseconds(2000)->withStopOnError(true),
-        );
+        DistributedBusConsumer::drain($deployment, self::RECIPIENT_SERVICE, self::$amqpDsn);
     }
 }

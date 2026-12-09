@@ -6,6 +6,7 @@ namespace ArchIM\Messaging\Outbox;
 
 use ArchIM\Infrastructure\Converter\JsonArrayConverter;
 use ArchIM\Messaging\Fixture\CatalogConsumer;
+use ArchIM\Messaging\Fixture\DistributedBusConsumer;
 use ArchIM\Messaging\Fixture\FailingSynchronousReaction;
 use ArchIM\Messaging\Fixture\Parcel;
 use ArchIM\Messaging\Fixture\ParcelPublicEventTranslator;
@@ -230,10 +231,7 @@ final class PublicEventOutboxIntegrationTest extends TestCase
 
     private function drain(FlowTestSupport $consumer): void
     {
-        $consumer->run(
-            'outbox_catalog',
-            ExecutionPollingMetadata::createWithFinishWhenNoMessages()->withExecutionTimeLimitInMilliseconds(2000),
-        );
+        DistributedBusConsumer::drain($consumer, 'outbox_catalog', self::$amqpDsn);
     }
 
     /**
